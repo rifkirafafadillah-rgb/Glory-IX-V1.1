@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glory IX Criminal Code</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#fff;
+  background-image:url("bg-polisi.jpg");
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+}
+
+.top-header{
+  background:linear-gradient(180deg,#3a0f2a,#5a1640);
+  padding:14px 18px;
+  border-bottom:2px solid #ff6aa3;
+}
+
+.top-header h1{
+  margin:0;
+  font-size:20px;
+  color:#ff9fc4;
+}
+
+.top-header small{
+  font-size:12px;
+  color:#ffd1e6;
+}
+
+.container{
+  max-width:1100px;
+  margin:20px auto;
+  padding:15px;
+}
+
+.section{
+  background:rgba(60,15,40,.85);
+  border-radius:12px;
+  margin-bottom:12px;
+  overflow:hidden;
+}
+
+.section-header{
+  padding:12px;
+  background:linear-gradient(90deg,#ff6aa3,#ff9fc4);
+  display:flex;
+  justify-content:space-between;
+  cursor:pointer;
+  font-weight:bold;
+  color:#2b0f1f;
+}
+
+.section-body{display:none}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td{
+  padding:8px;
+  text-align:center;
+  border-bottom:1px solid rgba(255,160,200,.3);
+}
+
+.actions{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin:20px 0;
+}
+
+button{
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.reset{background:#ff4d6d;color:#fff}
+.blue{background:#ff9fc4;color:#2b0f1f}
+
+.result{
+  background:rgba(50,15,35,.9);
+  border-radius:12px;
+  padding:15px;
+}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+  margin:6px 0;
+}
+
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#ff6aa3;
+  color:#2b0f1f;
+  padding:10px 18px;
+  border-radius:20px;
+  opacity:0;
+  transition:.3s;
+  font-weight:bold;
+}
+.toast.show{opacity:1}
+</style>
+</head>
+
+<body>
+
+<div class="top-header">
+  <h1>📜 Glory IX Constitution Code</h1>
+  <small>&lt;/&gt; Developed by 👑Kitcuyy x Suparman</small>
+</div>
+
+<div class="container">
+  <div id="content"></div>
+
+  <div class="actions">
+    <button class="reset" onclick="resetAll()">⟳ Reset</button>
+    <button class="blue" onclick="copyPasal()">📄 Copy Pasal</button>
+    <button class="blue" onclick="copyValue('denda')">💲 Copy Denda</button>
+    <button class="blue" onclick="copyValue('penjara')">📅 Copy Penjara</button>
+  </div>
+
+  <div class="result">
+    <b>Pelanggaran Dipilih:</b>
+    <div id="pasalList">-</div>
+    <hr>
+    <div class="row"><span>Total Denda</span><b><span id="totalDenda">0</span></b></div>
+    <div class="row"><span>Total Penjara</span><b><span id="totalPenjara">0</span> bulan</b></div>
+    <div class="row"><span>Total Impound</span><b><span id="totalImpound">0</span> hari</b></div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Disalin ke clipboard</div>
+
+<script>
+/* ===== NAMA PASAL ===== */
+const pasalName={
+  A:"Lalu Lintas",
+  B:"Pelanggaran Umum",
+  C:"Narkotika",
+  D:"Senjata & Barang Terlarang",
+  E:"Kejahatan & Terorisme",
+  F:"Kejahatan Finansial & Ekonomi",
+  G:"Pelanggaran Perilaku Tidak Wajar"
+};
+
+/* ===== DATA ===== */
+const data = {
+
+/* ================= PASAL A – LALU LINTAS (20) ================= */
+A:[
+["A01","Tidak Memiliki SIM",10000,0,1],
+["A02","Berkendara Ugal-ugalan",12000,0,1],
+["A03","Parkir Sembarangan",10000,0,2],
+["A04","Kendaraan tidak ada plate nomor",11500,0,1],
+["A05","Kabur dari kecelakaan",15000,5,1],
+["A06","Kecelakaan hingga menimbulkan korban jiwa",18000,10,2],
+["A07","Melawan arus lalu lintas",8000,0,1],
+["A08","Mengangkut penumpang lebih dari kapasitas",13000,0,1],
+["A09","Menabrak rambu lalu lintas",12500,0,2],
+["A10","Memodifikasi kendaraan ilegal",17000,0,2],
+["A11","Balap liar",14000,15,3],
+["A12","Menerobos barikade kepolisian",16500,0,3],
+["A13","Mengemudi Saat Mabuk",30000,5,3],
+["A14","Memgemudi berkecepatan tinggi",5000,0,1],
+["A15","Mengemudi di Trotoar",7000,0,2],
+],
+
+/* ================= PASAL B – PELANGGARAN UMUM (26) ================= */
+B:[
+["B01","Kekerasan ringan",15000,10,0],
+["B02","Meludah sembarangan",15000,5,0],
+["B03","Buang air kecil/besar sembarangan",12000,5,0],
+["B04","Menghalangi/menipu petugas saat bertugas",18000,8,0],
+["B05","Menyebarkan ujaran buruk individu/kelompok",16000,12,0],
+["B06","Berkelahi di tempat umum",20000,15,0],
+["B07","Gangguan ketertiban umum",16000,10,0],
+["B08","Pencurian",23000,18,0],
+["B09","Vandalisme",20000,14,1],
+["B10","Menggunakan atribut milik instansi secara ilegal",14000,8,0],
+["B11","Menyamar sebagai petugas instansi untuk keuntungan pribadi",18000,10,0],
+["B12","Percobaan suap terhadap petugas",20000,12,1],
+["B13","Memberikan laporan/informasi palsu kepada petugas",15000,12,0],
+["B14","Memiliki hewan yang dilindungi (hiu dan penyu)",18000,12,0],
+["B15","Meperjualbelikan hewan yang dilindungi",19000,14,0],
+["B16","Mengumpulkan massa untuk menciptakan Kekacauan",28000,20,0],
+["B17","ikut serta dalam Kerusuhan yang menyebabkan kerugian",20000,18,0],
+["B18","Menolak membubarkan diri",15000,8,0],
+["B19","Melakukan penghakiman secara sepihak",20000,15,0],
+["B20","Melakukan aktivitas pemburuan tanpa lisensi pemburu",22000,13,0],
+["B21","Pelanggaran Jam Malam",10000,5,0],
+["B22","Mengganggu ketentraman umum dengan suara keras",14000,8,0],
+["B23","Menghina simbol negara atau instansi",22000,15,0],
+["B24","Menolak perintah sah dari petugas",18000,10,0],
+["B25","Melakukan tindakan asusila di tempat umum",19500,12,0],
+["B26","Mencoba melarikan diri",18900,10,0]
+],
+
+/* ================= PASAL C – NARKOTIKA (13) ================= */
+C:[
+["C01","Berada di tempat narkotika",23000,15,0],
+["C02","Terlibat dalam pembuatan narkotika",25000,20,0],
+["C03","Menjual atau mendistribusikan narkotika",35000,25,0],
+["C04-1","Membawa kanabis (1-10 pcs)",18000,10,0],
+["C04-2","Membawa kanabis (11-25 pcs)",19500,12,0],
+["C04-3","membawa kanabis (>25 pcs)",20000,15,0],
+["C05-1","Membawa marijuana (1-5 pcs)",18000,12,0],
+["C05-2","Membawa marijuana (6-10 pcs)",19500,14,0],
+["C05-3","Membawa marijuana (>10 pcs)",20000,15,0],
+["C06","Menyimpan peralatan untuk konsumsi narkotika",17000,12,0],
+["C07","Transportasi bahan kimia untuk konsumsi narkotika",30000,20,0],
+["C08","Memiliki resep palsu narkotika",29000,17,0],
+["C09","Pencabutan kanabis",30000,20,0]
+["C10","Kepemilikan srimulat",20000,10,0]
+["C11","Kepemilikan sabu",25000,12,0]
+["C12","Menyimpan narkotika di bagasi kendaraan",18000,13,0]
+],
+
+/* ================= PASAL D – SENJATA & BARANG TERLARANG (12) ================= */
+D:[
+["D01","Menyalahgunakan Senjata Tajam/tumpul",25000,10,0],
+["D02-1","Memiliki Senjata Api Ilegal (FIRST CLASS)",25000,12,0],
+["D02-2","Memiliki Senjata Api Ilegal (SECOND CLASS)l",35000,15,0],
+["D02-3","Memiliki Senjata Api Ilegal (THIRD CLASS)",40000,20,0],
+["D05","Mempunyai kevlar",20000,10,0],
+["D06","Memiliki bahan peledak ilegal",45000,30,0],
+["D07","Menggunakan senjata untuk menakut-nakuti",25000,15,0],
+["D08-1","Kepemilikan uang merah (0>5.000)",20000,12,0],
+["D08-2","Kepemilikan uang merah (5.000>20.000)",22000,14,0],
+["D08-3","Kepemilikan uang merah (20.000>100.000)",24000,16,0],
+["D08-4","Kepemilikan uang merah (100.000>200.000)",28000,18,0],
+["D09","Kepemilikan barang untuk melakukan tindak kriminal",25000,15,0]
+],
+
+/* ================= PASAL E – KEJAHATAN & TERORISME (16) ================= */
+E:[
+["E01","Pembegalan ",30000,15,0],
+["E02","Perampokan Warung",45000,20,0],
+["E03","Pencurian monbil (carstealing)",25000,20,0],
+["E04","Penyerangan terhadap instansi yang sedang bertugas",25000,15,0],
+["E05","Melakukan penyanderaan terhadap warga/instansi",20000,15,0],
+["E06","peperangan bersenjata antar Kelompok",45000,25,0],
+["E07","Pencurian dengan kekerasan",28000,20,0],
+["E08","Perampokan bersenjata (THIRD CLASS)",50000,30,0],
+["E09","Pemerasan dengan ancaman",23000,15,0],
+["E10","Terorisme (potensi persidangan)",50000,30,0],
+["E11","Penyanderaan massal (potensi massal)",50000,30,0],
+["E12","Pembunuhan (Potensi persidangan)",50000,30,0],
+["E13","Penghianatan terhadap negara (potensi persidangan)",50000,30,0],
+["E14","Perampokan bank fleca",45000,25,0],
+["E615","Penembakan ke warga atau ke kepolisian",35000,28,0],
+["E16","Aksi Kekerasan Massal",30000,20,0]
+],
+
+/* ================= PASAL F – KEJAHATAN FINANSIAL & EKONOMI (6) ================= */
+F:[
+["F01","Pencurian uang",25000,20,0],
+["F0102","Penipuan bisnis",30000,15,0],
+["F03","Pemalsuan dokumen keuangan",35000,18,0],
+["F04","Penghindaran pajak",28000,12,0],
+["F05","Perdagangan ilegal",35000,22,0],
+["F06","Penyelundupan barang ilegal",33000,20,0]
+],
+
+/* ================= PASAL G – PERILAKU TIDAK WAJAR (6) ================= */
+G:[
+["G01","Perilaku membahayakan diri sendiri",13000,5,0],
+["G02","Menyalahgunakan informasi pribadi orang lain",15000,8,0],
+["G03","penyerangan tanpa motif yang jelas",28000,15,0],
+["G04","Penggunaan kendaraan sebagai senjata",20000,12,0],
+["G05","tindakan provokatif di tempat umum",10000,3,0],
+["G06","Anarkisme",50000,25,0]
+]
+
+};
+
+const content=document.getElementById("content");
+
+function toggle(e){
+  const b=e.nextElementSibling;
+  b.style.display=b.style.display==="block"?"none":"block";
+}
+
+function update(){
+  let d=0,p=0,i=0,ps=[];
+  document.querySelectorAll("input:checked").forEach(x=>{
+    d+=+x.dataset.d; p+=+x.dataset.p; i+=+x.dataset.i;
+    ps.push(x.dataset.kode);
+  });
+  totalDenda.textContent=d;
+  totalPenjara.textContent=p;
+  totalImpound.textContent=i;
+  pasalList.textContent=ps.length?ps.join(", "):"-";
+}
+
+function resetAll(){
+  document.querySelectorAll("input").forEach(x=>x.checked=false);
+  update();
+}
+
+function toast(){
+  const t=document.getElementById("toast");
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),1500);
+}
+
+function copyPasal(){
+  navigator.clipboard.writeText(pasalList.textContent);
+  toast();
+}
+
+function copyValue(t){
+  navigator.clipboard.writeText(
+    t==="denda"?totalDenda.textContent:
+    t==="penjara"?totalPenjara.textContent:
+    totalImpound.textConten
+  );
+  toast();
+}
+
+/* ===== GENERATE PASAL ===== */
+for(let p in data){
+  let h=`
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <span>Pasal ${p} – ${pasalName[p]}</span><span>▼</span>
+    </div>
+    <div class="section-body">
+      <table>
+        <tr><th>Pilih</th><th>Kode</th><th>Nama</th><th>Denda</th><th>Penjara</th><th>Impound</th></tr>
+  `;
+  data[p].forEach(r=>{
+    h+=`
+    <tr>
+      <td><input type="checkbox" data-kode="${r[0]}" data-d="${r[2]}" data-p="${r[3]}" data-i="${r[4]}" onchange="update()"></td>
+      <td>${r[0]}</td><td>${r[1]}</td><td>$${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td>
+    </tr>`;
+  });
+  h+=`</table></div></div>`;
+  content.innerHTML+=h;
+}
+</script>
+
+</body>
+</html>
